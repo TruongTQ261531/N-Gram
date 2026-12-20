@@ -1,22 +1,23 @@
-# N-Gram
+# Certified lexical retrieval under shared query edits
 
-Local tools for exploring lexical retrieval and checking whether a top-ranked result remains within a chosen depth under a finite set of query edits.
+[![Checks](https://github.com/TruongTQ261531/N-Gram/actions/workflows/ci.yml/badge.svg)](https://github.com/TruongTQ261531/N-Gram/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
-The project includes a browser demonstrator and a Python command-line reference implementation. Both operate on a fixed corpus and scorer. The browser tool keeps uploaded text in the browser and performs indexing and ranking in a Web Worker.
+N-Gram provides a Python reference implementation and a local browser application for checking top-k retention in lexical retrieval under a finite query-edit policy. A single edited query is scored against every document in the fixed index.
 
-## Browser demonstrator
+## Quick start: use the browser application
 
-Open the static application through a local server. No account, API key or build step is required.
+The static app runs locally without a build step or API key.
 
 ```bash
 python3 -m http.server 4173 --directory webapp/dist
 ```
 
-Visit <http://localhost:4173>. You can load the included sample corpus or provide a local JSON/CSV corpus, configure a finite typo channel and budget, inspect the rank bound and a concrete edit witness, and export a verification record. Browser resource limits are described in the app.
+Open <http://localhost:4173>. Load the bundled sample corpus or a local JSON/CSV file, choose an edit policy and budget, then inspect the rank bound and any available edit witness. Indexing and scoring run in a browser Web Worker.
 
 ## Python command line
 
-Python 3.12 is supported. The example uses pinned BEIR corpus files, which are downloaded into a local data directory. Raw corpus files and generated indexes are excluded from Git.
+The Python implementation supports Python 3.12. The example downloads pinned BEIR source files and builds an index locally. Corpus files and generated indexes are excluded from Git.
 
 ```bash
 python3.12 -m venv .venv
@@ -32,40 +33,31 @@ python certify_query.py \
   --k 10
 ```
 
-Supported dataset identifiers are `scifact`, `nfcorpus` and `fiqa`. The download script verifies the pinned source revision and each downloaded file. The certificate applies to the finite single-token deletion, adjacent-swap, repeated-character and QWERTY-neighbor edits implemented in `round3/core.py`. A budget counts changed original token positions. Ties are counted against the reference result.
+Supported dataset identifiers are `scifact`, `nfcorpus` and `fiqa`. The downloader verifies the pinned dataset revision and downloaded file hashes. See [Python usage](round3/README.md) and [data terms](round3/DATA_LICENSE.md) before downloading a corpus.
 
-The reported rank is a safe upper bound under the selected scorer and edit set. An inconclusive bound does not establish that the result can be displaced. The tool makes no guarantee about relevance labels, semantic preservation, unrestricted spelling errors or downstream answers.
+## Project guide
 
-## Project map
-
-| Path | Purpose |
+| Location | Purpose |
 | --- | --- |
-| `round3/core.py` | Character n-gram BM25 index and finite token variants |
-| `round3/screening.py` | Conservative whole-index candidate screening |
-| `round3/rank_bound.py` | Shared-query margin bounds and affine relaxation |
-| `round3/compatibility.py` | Sound incompatibility groups for rank counting |
-| `round3/enumeration.py` | Exact enumeration when a query lattice fits the configured limits |
-| `round3/prepare_index.py` | Build a local index for a pinned corpus |
-| `round3/certify_query.py` | Query-level certificate command |
-| `webapp/` | Static browser application, sample data and local usage guide |
-| `docs/ARCHITECTURE.md` | Component overview and scope |
+| [`round3/core.py`](round3/core.py) | Character n-gram BM25 index and finite query-token alternatives |
+| [`round3/screening.py`](round3/screening.py) | Conservative whole-index candidate screening |
+| [`round3/rank_bound.py`](round3/rank_bound.py) | Shared-query margin bounds and affine relaxation |
+| [`round3/compatibility.py`](round3/compatibility.py) | Sound incompatibility groups for rank counting |
+| [`round3/enumeration.py`](round3/enumeration.py) | Exact counting when the finite state space fits its configured limit |
+| [`round3/certify_query.py`](round3/certify_query.py) | Command-line certificate output |
+| [`webapp/`](webapp/) | Static application, sample data and local usage guide |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Component overview and operating scope |
 
-## Data and licenses
+## Guarantees and boundaries
 
-Project source is licensed under the MIT License. The bundled synthetic sample and the typo dictionary have separate terms listed in [`webapp/DATA_LICENSE.md`](webapp/DATA_LICENSE.md). The Python example downloads public BEIR collections from pinned Hugging Face dataset revisions. Check the dataset cards and original collection terms before using or redistributing them. Downloaded corpora and indexes remain local.
+- The Python scorer uses character 3-, 4- and 5-grams, BM25 weights and NFC/casefold normalization. Query input is limited to the first 32 normalized tokens.
+- Each original query token may remain unchanged or take one deletion, adjacent swap, repeated-character or QWERTY-neighbor substitution. The edit budget counts changed original token positions.
+- The same edited query is applied to the full fixed index. Ties count against the clean-query winner. A sound upper rank bound at or below k certifies its retention for the declared edit set.
+- An inconclusive bound does not establish that the result can be displaced. Certificates do not establish relevance, semantic preservation, behavior under unrestricted edits or quality of downstream systems.
+- The browser app uses a separate integerized scorer and smaller input limits. Its results and Python certificates apply to their respective index and scoring configurations.
 
-## Development
+## License, data and contributions
 
-The browser source has no package installation step. From `webapp`, the existing unit checks can be run with Node.js 24 or newer.
+Project source is licensed under the [MIT License](LICENSE). Bundled browser data and spelling variants have separate terms in [`webapp/DATA_LICENSE.md`](webapp/DATA_LICENSE.md) and `webapp/dist/data/data-license.json`. Downloaded BEIR collections retain their upstream terms. Raw corpora, local indexes and user-provided text are not included in Git.
 
-```bash
-cd webapp
-node test-engine.mjs
-node test-pool.mjs
-```
-
-Python component tests are in `round3/test_*.py`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for code style and pull-request guidance.
-
-## Tiếng Việt
-
-N-Gram gồm một ứng dụng chạy cục bộ trên trình duyệt và công cụ Python để kiểm tra cận hạng top‑k dưới một ngân sách lỗi gõ hữu hạn. Ứng dụng trình duyệt xử lý văn bản trong máy người dùng. Chứng nhận chỉ có hiệu lực với corpus, bộ chấm điểm và tập phép sửa đã chọn. Tài liệu về cách dùng nằm ở [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) và trong giao diện ứng dụng.
+Please see [`CONTRIBUTING.md`](CONTRIBUTING.md) for development guidance. Browser checks run with Node.js 24 or newer. Python component checks are in `round3/test_*.py`.
