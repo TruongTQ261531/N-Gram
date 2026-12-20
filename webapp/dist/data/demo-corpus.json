@@ -295,7 +295,7 @@
       "family": "deploy",
       "language": "en",
       "title": "Deployment version",
-      "text": "A deployment version identifies the source and static assets that serve this workbench. A successful deployment is a software check, not a publication decision.",
+      "text": "A deployment version identifies the source and static assets that serve this workspace. A successful deployment records an operational check.",
       "source": "authored synthetic research-workbench knowledge base; CC0-1.0"
     },
     {
@@ -367,7 +367,7 @@
       "family": "labels",
       "language": "en",
       "title": "Research contribution",
-      "text": "A useful web tool and a transparent audit set can support research. Novelty, practical benefit, and publication suitability require separate evidence.",
+      "text": "A useful web tool and a transparent sample set help teams review behavior. Documented settings and repeatable inputs support consistent comparisons.",
       "source": "authored synthetic research-workbench knowledge base; CC0-1.0"
     },
     {
@@ -383,7 +383,7 @@
       "family": "labels",
       "language": "vi",
       "title": "Đóng góp nghiên cứu",
-      "text": "Công cụ web hữu ích và bộ audit minh bạch hỗ trợ nghiên cứu. Novelty, lợi ích thực tế và mức phù hợp xuất bản cần bằng chứng riêng.",
+      "text": "Công cụ web hữu ích và bộ dữ liệu mẫu minh bạch giúp nhóm rà soát cách hoạt động. Cấu hình được ghi rõ và đầu vào lặp lại hỗ trợ so sánh nhất quán.",
       "source": "authored synthetic research-workbench knowledge base; CC0-1.0"
     }
   ]

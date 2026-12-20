@@ -1,8 +1,4 @@
-"""Fixed character-BM25 and coupled query-perturbation ranking certificates.
-
-Exactness statements are for the finite token-variant set and stored index weights.
-No new ranking model, semantic label preservation, or Q1 novelty is assumed.
-"""
+"""Character n-gram BM25 and finite shared-query top-k certificates."""
 import os
 for _key in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS']:
  os.environ[_key]='1'

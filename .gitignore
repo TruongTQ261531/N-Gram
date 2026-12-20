@@ -1,32 +1,24 @@
-# Python environments, caches and generated packaging
+# Python and local environments
 __pycache__/
 *.py[codz]
 *.so
 .venv/
 venv/
-env/
 .env
 .env.*
 !.env.example
-build/
-dist/
-*.egg-info/
-.eggs/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage*
 htmlcov/
-.tox/
-.nox/
 
-# Local data, indexes and unreviewed exports (tracked evidence remains tracked)
-data/
+# Downloaded corpora and generated indexes
+/round3/data/
+/round3/cache/
 *.pkl
-*_noise_review.csv
-superseded_keyboard_v0/
 
-# Node dependencies and local editor/OS state
+# Node and local editor state
 node_modules/
 .npm/
 .DS_Store
@@ -35,29 +27,8 @@ Thumbs.db
 .vscode/
 *.swp
 *~
-tempCodeRunnerFile.py
 
-# Credentials and deployment-local state
+# Local credentials
 .aws/
 .pypirc
 .streamlit/secrets.toml
-.abstra/
-
-# Manuscripts are maintained outside this repository
-*.tex
-*.bib
-*.cls
-*.bst
-*.aux
-*.bbl
-*.blg
-*.fdb_latexmk
-*.fls
-*.synctex.gz
-*.docx
-/main.pdf
-/supplementary.pdf
-/title_page.pdf
-/manuscript/
-/paper/
-# Scientific plot PDFs and recorded research logs are intentionally retained.

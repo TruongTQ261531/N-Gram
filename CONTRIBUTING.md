@@ -1,12 +1,29 @@
 # Contributing
 
-Please open an issue or pull request describing the scientific or maintenance change and how it was checked. Keep claims tied to a named scorer, edit channel, cohort and comparison.
+Contributions to the browser tools, Python implementation and project documentation are welcome. Open an issue or pull request with a short description of the intended change and its user-facing effect.
 
-- Preserve frozen source, protocols, query selections, proofs and recorded results. Put new experiments in a separate directory and disclose whether they are prospective or retrospective.
-- Keep capped and unknown outcomes in the selected-query denominators. Report negative findings and opposing baseline results alongside improvements.
-- Run `python verify_all.py` before submitting changes to archive integration. Run the relevant component tests listed in [Reproducibility](docs/REPRODUCIBILITY.md) for code changes.
-- If a documentation-only change affects release checksums, update only its packaging entries and enclosing manifests, and explain why. Do not change experimental freezes to make checks pass.
-- Keep manuscript TeX/Bib/PDF files, raw corpora, index caches, credentials, personal input corpora and restricted upstream software outside Git. Existing scientific plot PDFs are retained as evidence.
-- Respect upstream licenses. The project MIT license does not override dataset, dictionary or third-party software terms.
+## Development
 
-Historical dated paths remain stable because source receipts refer to them. Prefer a clear landing page and links over moving frozen experimental modules.
+- Keep browser code dependency-light and compatible with the supported browsers.
+- Keep Python changes compatible with Python 3.12 and the pinned dependencies in `round3/requirements.txt`.
+- Add or update focused checks when changing ranking, token edits, bounds, file parsing or exports.
+- Preserve conservative tie handling and document the scorer, edit operations and resource limits affected by a change.
+- Do not commit downloaded corpora, local indexes, personal input text, credentials or generated caches.
+- Respect the separate data terms in `webapp/DATA_LICENSE.md` and upstream dataset cards.
+
+Run browser checks from `webapp` with Node.js 24 or newer.
+
+```bash
+node test-engine.mjs
+node test-pool.mjs
+```
+
+Run Python component checks from the repository root.
+
+```bash
+python -m unittest discover -s round3 -p 'test_*.py' -v
+```
+
+## Pull requests
+
+Keep pull requests focused. Explain behavior changes, update the project documentation when needed and include the commands used to validate the change.

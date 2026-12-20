@@ -1,6 +1,17 @@
-# Application data provenance
+# Data and license information
 
-- Authored EN/VI demonstration corpus: CC0-1.0. Original synthetic audit traces and the optional codespell-derived error channel: see dist/data/data-license.json and ../application_study/DATA_LICENSE.md. The codespell derivative retains CC BY-SA3.0 attribution and ShareAlike; no GPL source code is reused.
-- New real-text pool study summary in dist/data/pool-study.json: derived from pinned ArguAna/SciDocs BEIR inputs, upstream cards CC BY-SA4.0. Preserve source credit, inherited license and declared changes. See ../pool_study/DATA_LICENSE.md for original authors, source revisions, normalization/truncation/edit/oracle changes and limits. No natural typo logs or new human/LLM relevance labels were collected.
-- Visitor-uploaded text retains its own rights. The website grants no redistribution permission for a user's corpus and does not collect uploaded text to build its dataset.
-- New pool implementation code: MIT, ../pool_study/CODE_LICENSE. Dataset licenses are separate from code licensing.
+The repository's MIT license covers project code. It does not replace licenses for datasets or third-party material.
+
+## Bundled browser data
+
+- The authored English/Vietnamese demonstration corpus is licensed CC0-1.0.
+- The included spelling-variant data is derived from the pinned codespell dictionary revision identified in `dist/data/data-license.json`. The upstream dictionary is licensed CC BY-SA 3.0. The same file records the source URL, source checksum, attribution and transformation. Preserve attribution and ShareAlike terms for redistributed derived data.
+- The small synthetic audit set combines project-authored examples with dictionary-derived spelling variants. Its data license is CC BY-SA 3.0. It contains no visitor uploads or natural user query logs.
+
+## Uploaded material
+
+Text loaded by a visitor is processed in the browser. The project does not grant rights to that material. Check rights and remove personal or restricted information before sharing exported files.
+
+## Python corpus example
+
+The Python downloader retrieves BEIR collection files from pinned Hugging Face dataset revisions. Dataset card licenses and original collection terms remain applicable. Check the source cards linked in `round3/DATA_LICENSE.md` before using or redistributing downloaded content. Corpus files and local indexes are not included in Git.

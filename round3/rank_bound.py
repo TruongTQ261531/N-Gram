@@ -1,8 +1,4 @@
-"""Certified retention via a shared-query affine-envelope bound.
-
-The counting envelope, LP duality and cutting-plane machinery are established.
-This is a candidate specialization, not a verified globally novel algorithm.
-"""
+"""Rank bounds from shared-query affine envelopes and support functions."""
 import numpy as np
 import time
 from scipy import sparse
