@@ -1,35 +1,45 @@
-# Shared-query retention certificates
+# Discrete Shared-Query Retention Certifier (`round3/`)
 
-This stage contains the central float64 character-n-gram retrieval certifier and its original 300-query confirmation and independent 970-query replication. It certifies retention of the clean-query winner in top-K under the declared finite shared per-token edit channel; it does not improve relevance scores.
+Core Python implementation and archived experiments for **Sections 3–6** (Table 2) and **Supplementary Appendices G, H, N.1, and R** of *Bounding the Worst-Case: Certified Lexical Retrieval under Shared Query Edits*.
 
-## Current results
+## Summary of Archived Results ($B = 2, K = 10$)
 
-At B=2, K=10 on the independent 970 queries, original Best LP + enumeration certifies 227 and original Discrete certifies 259. The later numerical MILP control certifies 260. Later exact-decision auditing labels 266 robust and 704 nonrobust cases. Optional refinement reaches all 266 robust cases in a retrospective replay with added cost; it does not replace the original counts or tests.
+- **Independent replication (970 queries; Table 2):**
+  - SciFact (199): Best LP + enum `115 (57.79%)` vs. Discrete `123 (61.81%)` ($\Delta = +4.02$, 95% CI `[+1.51, +7.04]`, $p_{\text{Holm}} = 0.015625$).
+  - NFCorpus (223): Best LP + enum `41 (18.39%)` vs. Discrete `45 (20.18%)` ($\Delta = +1.79$, 95% CI `[+0.45, +3.59]`, $p_{\text{Holm}} = 0.125000$).
+  - FiQA (548): Best LP + enum `71 (12.96%)` vs. Discrete `91 (16.61%)` ($\Delta = +3.65$, 95% CI `[+2.19, +5.29]`, $p_{\text{Holm}} = 5.72 \times 10^{-6}$).
+  - Total: Best LP + enum `227` vs. Discrete `259` (+32 certificates).
+- **Primary confirmation (300 queries; Appendix N.1, Table S18):** 100 queries per corpus at $B \in \{1, 2, 3\}, K = 10$ kept strictly separate from the independent replication.
+- **Exploratory 10-query B1/B2/B3 timing profile (Appendix G, Table S11)** and **archival combined execution costs (Appendix H, Table S12)**.
 
-The original LP comparison passes the prespecified Holm-adjusted tests on SciFact and FiQA, not NFCorpus. The ten-query-per-corpus timing pilot in the original report is historical; see the current [results guide](../docs/RESULTS_AND_SCOPE.md) for the full-cohort timing audit, method disagreements and limitations.
+## Key Modules
 
-Start with [THEORY.md](THEORY.md), [PROTOCOL_RETENTION.md](PROTOCOL_RETENTION.md), [PROTOCOL_REPLICATION.md](PROTOCOL_REPLICATION.md) and [REPRODUCE.md](REPRODUCE.md). [REPORT_VI.md](REPORT_VI.md), [NOVELTY.md](NOVELTY.md), [RELATED_WORK_UPDATE.md](RELATED_WORK_UPDATE.md) and [RUN_HISTORY.md](RUN_HISTORY.md) preserve the original stage's dated interpretation. Manuscripts and bibliography files are maintained outside Git.
+| File | Role |
+| --- | --- |
+| `core.py` | Character 3-, 4-, 5-gram BM25 (`k1 = 1.2`, `b = 0.75`), `NFC`/casefold normalization (≤ 32 tokens), finite per-token edit channel |
+| `screening.py` | Conservative full-corpus candidate screening |
+| `rank_bound.py` | Exact pairwise maxima, cutting-plane custom LP, and compact generic LP controls with outward IEEE-754 enclosures |
+| `compatibility.py` | Outward support and 2D Pareto DP incompatibility proofs + clique cover (Proposition 1) |
+| `enumeration.py` | Bounded exact state enumeration |
+| `mip_reference.py` | SciPy/HiGHS numerical MILP control |
+| `certify_query.py` | Command-line interface for certifying a single query |
+| `verify_freeze.py`, `verify_archive.py` | Offline freeze and archive verifiers |
 
-## Offline checks
+## Verification & CLI Usage
 
-From the repository root, using Python 3.12 and the pinned dependencies:
+Verify frozen locks, unit tests, and archived predictions offline:
 
 ```bash
 python round3/verify_freeze.py
-python round3/verify_archive.py
 python -m unittest discover -s round3 -p 'test_*.py'
+python round3/verify_archive.py
 ```
 
-These verify recorded source/selection locks, rank bounds, independent replication and 27,000 sampled prediction records without raw corpus downloads. Use `python verify_all.py` for the complete current archive, including later audits.
-
-## New queries and re-execution
-
-Restore the pinned corpus and local index as described in [REPRODUCE.md](REPRODUCE.md). Run from the repository root:
+Certify a single query on a locally prepared index (see [`REPRODUCE.md`](REPRODUCE.md) and [`DATA_LICENSE.md`](DATA_LICENSE.md)):
 
 ```bash
-python round3/certify_query.py --dataset scifact --query 'vitamin deficiency affects bone growth' --budget 2 --k 10
+cd round3
+python download.py
+python run.py prepare --dataset scifact
+python certify_query.py --dataset scifact --query "vitamin deficiency affects bone growth" --budget 2 --k 10
 ```
-
-The corpora contain 5,183 / 3,633 / 57,638 documents (SciFact / NFCorpus / FiQA). The contract uses NFC/casefold normalization, at most 32 tokens, conservative ties and the finite delete/swap/repeat/QWERTY channel. Numerical enclosures rely on the documented IEEE-754 and sparse-dot assumptions; the compiled numerical stack is not formally verified.
-
-Do not overwrite archived outputs. Use a separate working copy for new runs and preserve the freezes. `build_report.py` rebuilds only the historical Vietnamese report from its original records; it does not regenerate a manuscript or replace this maintained README. See [data terms](DATA_LICENSE.md) before acquiring or redistributing upstream material.

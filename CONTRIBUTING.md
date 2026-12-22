@@ -1,12 +1,21 @@
 # Contributing
 
-Please open an issue or pull request describing the scientific or maintenance change and how it was checked. Keep claims tied to a named scorer, edit channel, cohort and comparison.
+Contributions that improve documentation, verification tooling, or usability of the certifier and browser demonstrator are welcome. Please preserve all frozen experimental records and cryptographic source locks.
 
-- Preserve frozen source, protocols, query selections, proofs and recorded results. Put new experiments in a separate directory and disclose whether they are prospective or retrospective.
-- Keep capped and unknown outcomes in the selected-query denominators. Report negative findings and opposing baseline results alongside improvements.
-- Run `python verify_all.py` before submitting changes to archive integration. Run the relevant component tests listed in [Reproducibility](docs/REPRODUCIBILITY.md) for code changes.
-- If a documentation-only change affects release checksums, update only its packaging entries and enclosing manifests, and explain why. Do not change experimental freezes to make checks pass.
-- Keep manuscript TeX/Bib/PDF files, raw corpora, index caches, credentials, personal input corpora and restricted upstream software outside Git. Existing scientific plot PDFs are retained as evidence.
-- Respect upstream licenses. The project MIT license does not override dataset, dictionary or third-party software terms.
+## Guidelines
 
-Historical dated paths remain stable because source receipts refer to them. Prefer a clear landing page and links over moving frozen experimental modules.
+- **Preserve frozen evidence:** Do not modify archived per-query outputs, `FREEZE*.json` / `freeze.json` / `scope.json` files, or frozen Python modules hashed by existing study manifests unless opening a clearly separated new experiment.
+- **Maintain conservative semantics:** Any modification to ranking, edit generation, screening, or bounding must preserve unfavorable tie-breaking and sound outward numerical enclosures.
+- **Keep raw data out of Git:** Do not commit downloaded BEIR/WANDS/JFLEG/GTC corpora, compiled index caches, or restricted third-party UTK sources/binaries.
+- **Report boundaries honestly:** Document scorer versions, edit channels, resource caps, and negative or unresolved outcomes alongside gains.
+
+## Verification Before Opening a Pull Request
+
+Run offline verification and component tests:
+
+```bash
+python verify_all.py
+python -m unittest discover -s round3 -p 'test_*.py'
+node webapp/test-engine.mjs
+node webapp/test-pool.mjs
+```

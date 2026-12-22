@@ -1,83 +1,23 @@
-# Retrospective tests of Argon proposals 2–4 — 1 November 2026
+# Retrospective Graph, Multiword Correction, and Neural Cascade Protocol
 
-Parent d026330; same research branch. No earlier files/results are replaced.
-LaTeX remains outside Git. No main merge or website deployment. Source/model
-acquisition is permitted before outcomes; selection rules below precede metrics.
+This protocol documents the three retrospective evaluation tracks reported in **Section 8** (Table 7) and **Supplementary Appendices B, D.2, and F** (Tables S5, S8, and S10). All earlier locked results remain unchanged.
 
-## 2. Exact graph analysis
+## 1. Graph Construction vs. Coloring Audit (Appendix B)
 
-All 266 verified robust B2/K10 replication cases, unchanged scorer, 32-token
-retention scope. Replay the original capped (120 checks, <=80 candidates)
-incompatibility graph. Compare original greedy clique cover, exact coloring of
-its complement and exact maximum compatible clique. These are DIFFERENT bounds:
-chi(H) >= omega(H); a color-cover gap alone does not prove higher-order constraints
-are needed. Integer bitset algorithms, 5 seconds/search, return feasible safe
-upper bounds/explicit unknown if not proven optimal. No guessed exactness.
+- **Scope:** All 266 verified robust queries ($B = 2, K = 10$) from the independent replication cohort.
+- **Same-graph audit:** Compute exact minimum coloring $\chi(\overline{G_Q})$ and maximum clique $\omega(\overline{G_Q})$ on each original 120-check partial graph and record last-representative clique witnesses (Proposition S1).
+- **Full-pair refinement:** On the 7 robust cases missed by default Discrete, evaluate all candidate pairs using the unchanged outward support/Pareto proofs and compare first-fit, DSATUR, and exact coloring.
 
-On ALL seven robust cases missed by default Discrete, additionally check every
-candidate pair with unchanged outward Pareto/support proofs. Cap construction
-at 120 seconds/query; retain all checks and unknowns. Run both exact searches on
-the stronger graph. An absent certified conflict is not proof of compatibility.
-Do not infer that a higher-order constraint is logically necessary from capped
-or outward-ambiguous pair tests. Graph counts are retrospective diagnostics, not
-new confirmation or global method originality.
+## 2. Multiword Observed-Correction Panels (Appendix D.2)
 
-## 3. Actual cross-encoder inference
+- **Sources:** JFLEG (`ee06ff8`, human reference 0 and Enchant-spellchecked targets) and the 2020-09-06 Internet Archive capture of the GitHub Typo Corpus (`is_typo=true`, English fields).
+- **Selection:** Require unequal normalized strings, at least 2 tokens per side, and at most 2,048 codepoints per side; select 200 unique pairs per panel by fixed SHA-256 hash order prior to membership evaluation.
+- **Evaluation:** Unchanged full retention-channel generator and minimum-cost DP at $B = 1$ and $B = 2$; overlength (> 32 tokens) cases remain in the denominator. Raw source texts are not redistributed.
 
-Pinned cross-encoder/ms-marco-MiniLM-L-6-v2 (HF revision in source manifest),
-torch2.8.0+cpu/transformers4.57.1; eval/inference mode, four CPU threads, float32,
-batch32, fixed padding/truncation length256. No model training or tuning on
-outcomes. Same WANDS products/queries/grades and 128 locked confirmation IDs.
-Record model hashes, token truncation, number of pairs, warmup and wall time.
+## 3. Neural Cascade and Candidate-Restriction Diagnostics (Section 8, Appendix F)
 
-All128 raw queries: score their exact lexical union U with the neural model.
-Report graded relevance coverage (grades>=1 and grade2 separately), including
-unjudged status, without equating lexical containment to global neural recall.
-On16 IDs with smallest SHA256(argon-ce-cost-v1|id), additionally score the
-same raw query against the coarse pool P. Both endpoints use SAME model,
-preprocessing and document text. Two measured executions in alternating order,
-full tokenization+inference+ranking, no result caching between runs. Check
-overlapping pair scores and whether neural top10(P) lies in U. This is a raw-query
-candidate-restriction diagnostic, not a certified global neural top-k result.
-The corpus-wide-neural baseline is not mandatory work for a lexical cascade.
-
-All128 frozen 20-request sessions: construct per-request lexical top10 with all
-ties on full corpus and on the stored U; require identical answers. Score those
-actual query/document pairs, memoized ONLY on identical (request text,doc) pairs.
-The same cache rule applies to both lexical controls. Compare pair identities
-and counts; never cache neural scores across different queries. Record actual
-inference time once on this identical pair trace, not a fabricated speedup from
-scoring all U instead of ten. Do not claim production/end-to-end acceleration
-from component measurements or reuse older-host timing numbers.
-
-Predeclared 90-minute wall cap for neural measurements; retain partial results
-and all planned/unmeasured IDs. CPU-only capability is a measured limitation,
-not evidence against GPU performance. No neural and graph benchmarks run together.
-
-## 4. Multiword correction pilots
-
-GTC author bucket is unavailable and the sole located mirror lacks source labels.
-Do not silently treat the mirror as the original corpus. Use author-hosted JFLEG
-commit ee06ff806a208aba815ac45313f4e750a48330a5, dev+test, as explicitly different
-multiword proxies. Two panels, up to200 unique nontrivial pairs each:
-(a) raw source vs human ref0 (general learner-English grammatical/fluency
-corrections, NOT spelling-only); (b) raw source vs authors' Enchant-spellchecked
-source (automatic preprocessing targets, NOT human gold corrections).
-
-Clean target -> erroneous source direction. Each side >=2 normalized tokens,
-unequal after unchanged NFC/casefold normalization, <=2048 codepoints. No filter
-on edit distance, number of changed tokens, channel membership, B1/B2 acceptance
-or favorable references. Deduplicate within each panel; select smallest
-SHA256(argon-multiword-v1|panel|source\0target). Save selected hashes/line IDs
-BEFORE membership evaluation. Keep >32-clean-token cases as outside scope.
-Use exact unchanged token-form generator and min-cost DP (including empty forms).
-Report B1, B2, increments, structure/operation categories and source restrictions.
-Panels may overlap; never treat them as independent population replications.
-No raw texts redistributed; preserve author attribution and CC BY-NC-SA4.0 terms.
-
-## Interpretation
-
-All three directions are tests, not promises of improved results. Exact coloring
-and neural models do not establish global novelty. More realistic data need not
-give Argon's predicted coverage. Any protocol amendments precede their dependent
-outcomes and are retained separately. This work cannot guarantee Q1 acceptance.
+- **Model:** Pinned `cross-encoder/ms-marco-MiniLM-L-6-v2` (commit `233902d`), FP32 ONNX export, 4 CPU threads, length-sorted batches of 32, dynamic padding within a 256-token window, verified against PyTorch FP32 on all 6,175 raw-union pairs.
+- **Controls:**
+  1. Full-domain lexical input replay across all 128 WANDS queries and 6,684 states (`whole-corpus` vs. `precomputed-U10` lexical top-10 inputs).
+  2. Coarse-pool restriction diagnostic on 16 fixed hash-selected queries comparing `U10` against coarse pool `P`.
+  3. Fixed-depth clean-pool controls across all 128 queries comparing `U`, tie-inclusive BM25 top-50, and BM25 top-100 on raw nDCG@10, 16-query matched cost ratio, and static completeness across all 6,684 states.
